@@ -189,3 +189,34 @@ async def test_the_routes_are_the_platforms(db, company_with_essentials):
             assert bad.status_code == 422 and "inválido" in bad.json()["detail"]
     finally:
         app.dependency_overrides.pop(get_db, None)
+
+
+async def test_a_bank_found_again_by_its_acronym(db, company_with_essentials):
+    """A catalog without a code (banks: unique on lower(acronym)): the file's «BAI» with another id is this installation's
+    «BAI» - before, the restore tried to add it again and stopped on «Key (lower(acronym))=(bai) already exists»."""
+    import uuid
+    from app.models.bank import Bank
+    from app.models.company_bank_account import CompanyBankAccount
+    from app.models.currency import Currency
+    company_id = company_with_essentials["company"].id
+    currency = (await db.execute(select(Currency).limit(1))).scalar_one_or_none()
+    if currency is None:
+        currency = Currency(code="AOA", name="Kwanza", symbol="Kz")
+        db.add(currency)
+    bank = Bank(acronym="BAI", full_name="Banco Angolano de Investimentos")
+    db.add(bank)
+    await db.flush()
+    account = CompanyBankAccount(company_id=company_id, bank_id=bank.id, account_number="1",
+                                 iban="AO06004000000123456789027", currency_id=currency.id)
+    db.add(account)
+    await db.commit()
+    bank_id, account_id = bank.id, account.id
+
+    content, _ = await export_company(db, company_id)
+    await _wipe(db, company_id)
+    other_bank = str(uuid.uuid4())  # the other installation's BAI, with its own id
+    content = _rewrite(content, lambda name, text: text.replace(str(bank_id), other_bank))
+    await restore_company(db, content)
+    db.expire_all()
+    assert (await db.get(CompanyBankAccount, account_id)).bank_id == bank_id
+    assert (await db.execute(select(func.count()).select_from(Bank))).scalar_one() == 1

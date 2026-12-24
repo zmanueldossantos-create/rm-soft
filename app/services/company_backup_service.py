@@ -28,7 +28,8 @@ from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
-from sqlalchemy import Table, UniqueConstraint, select
+from sqlalchemy import Column, Table, UniqueConstraint, func, select
+from sqlalchemy.sql.functions import Function
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import app.models  # noqa: F401  (every table registered on Base.metadata)
@@ -278,11 +279,44 @@ async def inspect_backup(db: AsyncSession, content: bytes) -> dict:
     return result
 
 
+def _index_condition(table: Table, row: dict, mapped: dict) -> list | None:
+    """The condition of the table's first whole unique index (no WHERE) made of columns and lower()/upper() of a column
+    - a bank's «BAI» is the same as «bai» here: uq_banks_acronym_ci on lower(acronym) -, None when there is none."""
+    for index in sorted(table.indexes, key=lambda i: i.name or ""):
+        if not index.unique or index.dialect_options["postgresql"].get("where") is not None:
+            continue
+        condition = []
+        for expr in index.expressions:
+            if isinstance(expr, Column) and expr.table is table:
+                column, wrap = expr, None
+            elif (isinstance(expr, Function) and expr.name.lower() in ("lower", "upper")
+                  and len(expr.clauses.clauses) == 1 and isinstance(expr.clauses.clauses[0], Column)):
+                column, wrap = expr.clauses.clauses[0], getattr(func, expr.name.lower())
+            else:
+                condition = None
+                break
+            value = row.get(column.name)
+            if _fk_target(column) is not None and value is not None:
+                value = mapped.get(_fk_target(column), {}).get(value, value)
+            if value is None:
+                condition.append(column.is_(None))
+            else:
+                condition.append(wrap(column) == wrap(value) if wrap else column == value)
+        if condition:
+            return condition
+    return None
+
+
 async def _natural_match(db: AsyncSession, table: Table, row: dict, mapped: dict) -> object | None:
-    """The id of the same catalog entry here: by its unique columns, else by code, else by name (and its links)."""
+    """The id of the same catalog entry here: by its unique columns, else by its unique index (lower(acronym) of a
+    bank), else by code, else by name (and its links)."""
     keys = next((tuple(c.name for c in u.columns) for u in table.constraints if isinstance(u, UniqueConstraint)), None)
     keys = keys or next(((c.name,) for c in table.c if c.unique), None)
     if keys is None:
+        condition = _index_condition(table, row, mapped)
+        if condition is not None:
+            found = (await db.execute(select(table.c.id).where(*condition).limit(1))).first()
+            return found[0] if found else None
         base = "code" if "code" in table.c else "name" if "name" in table.c else None
         if base is None:
             return None
