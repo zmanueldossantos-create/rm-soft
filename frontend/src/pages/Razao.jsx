@@ -56,7 +56,7 @@ export default function Razao() {
   }
 
   return (
-    <main className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-9">
+    <main className="page-width px-4 sm:px-6 md:px-8 py-6 sm:py-9">
       <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
         <div>
           <h1 className="font-display text-2xl sm:text-[28px] font-bold text-text-primary flex items-center gap-3"><BookOpenText className="text-accent" size={26} /> Razão (grande livro)</h1>

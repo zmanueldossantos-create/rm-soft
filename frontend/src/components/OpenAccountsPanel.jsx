@@ -549,7 +549,7 @@ export default function OpenAccountsPanel({ posId = null, activityId = null, onC
   const anyProductHere = products.some((p) => categoryOffered(p.category_id));
 
   return (
-    <main className={posId ? '' : 'max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-9'}>
+    <main className={posId ? '' : 'page-width px-4 sm:px-6 md:px-8 py-6 sm:py-9'}>
       {(!posId || resources.length === 0) && (
       <div className="flex items-center justify-between mb-1 flex-wrap gap-3">
         {posId ? <span /> : (

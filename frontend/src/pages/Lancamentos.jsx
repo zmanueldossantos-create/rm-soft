@@ -226,11 +226,11 @@ export default function Lancamentos() {
   const balanced = totals.debit > 0 && totals.diff === 0;
 
   if (!journals) {
-    return <main className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-9 flex justify-center"><Loader2 className="animate-spin text-accent" /></main>;
+    return <main className="page-width px-4 sm:px-6 md:px-8 py-9 flex justify-center"><Loader2 className="animate-spin text-accent" /></main>;
   }
 
   return (
-    <main className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-9">
+    <main className="page-width px-4 sm:px-6 md:px-8 py-6 sm:py-9">
       <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
         <div>
           <h1 className="font-display text-2xl font-semibold text-text-primary flex items-center gap-2.5"><BookText size={22} className="text-accent" /> Lançamentos</h1>

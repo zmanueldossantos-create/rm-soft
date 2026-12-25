@@ -85,7 +85,7 @@ export default function Dashboard() {
 
   if (user?.role === 'SUPER_ADMIN') {
     return (
-      <main className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-9">
+      <main className="page-width px-4 sm:px-6 md:px-8 py-6 sm:py-9">
         <div className="bg-bg-elevated border border-border rounded-lg p-8 text-center">
           <h2 className="font-display font-semibold text-xl text-text-primary mb-2">
             Bem-vindo, {user?.full_name}
@@ -99,7 +99,7 @@ export default function Dashboard() {
   }
 
   return (
-    <main className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-9">
+    <main className="page-width px-4 sm:px-6 md:px-8 py-6 sm:py-9">
       <h2 className="font-display font-semibold text-[22px] text-text-primary flex items-center gap-2.5 mb-1">
         <LayoutDashboard size={22} className="text-accent" />
         Painel

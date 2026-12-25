@@ -1411,7 +1411,7 @@ export default function Caixa() {
 
   if (associationChecked && !isGestor && pointsOfSale.length === 0) {
     return (
-      <main className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-9">
+      <main className="page-width px-4 sm:px-6 md:px-8 py-6 sm:py-9">
         <div className="bg-bg-elevated border border-border rounded-lg p-10 text-center">
           <Wallet size={28} className="text-text-muted mx-auto mb-3" />
           <p className="text-text-primary font-medium mb-1">Nenhuma caixa associada</p>
@@ -1459,7 +1459,7 @@ export default function Caixa() {
 
   return (
     <div className="pl-16">
-    <main className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-9">
+    <main className="page-width px-4 sm:px-6 md:px-8 py-6 sm:py-9">
       {/* Caixa actions: a fixed icon sidebar between the navbar and the footer - labels on hover; each opens a drawer. */}
       <aside className="fixed left-0 top-14 bottom-11 z-40 w-16 bg-bg-elevated border-r border-border flex flex-col items-center gap-2 py-3">
         <button onClick={() => toggleSideDrawer('docs', openProFormaSearchModal)} className={'group relative w-11 h-11 flex items-center justify-center rounded-lg border hover:border-accent hover:bg-accent/5 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer ' + (activeSideDrawer === 'docs' ? 'border-accent bg-accent/5' : 'border-accent/20 bg-bg-inset')}>

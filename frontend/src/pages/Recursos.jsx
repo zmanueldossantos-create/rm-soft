@@ -150,7 +150,7 @@ export default function Recursos() {
   const activeResourceTypes = resourceTypes.filter((t) => t.is_active);
 
   return (
-    <main className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-9">
+    <main className="page-width px-4 sm:px-6 md:px-8 py-6 sm:py-9">
       <div className="flex items-center justify-between mb-1 flex-wrap gap-3">
         <h2 className="font-display font-semibold text-[22px] text-text-primary flex items-center gap-2.5">
           <Boxes size={22} className="text-accent" />

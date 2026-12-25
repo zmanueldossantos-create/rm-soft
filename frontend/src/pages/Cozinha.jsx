@@ -127,7 +127,7 @@ export default function Cozinha() {
     + (active ? 'bg-accent text-white' : 'bg-bg-elevated border border-border text-text-muted hover:text-text-primary');
 
   return (
-    <main className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-9">
+    <main className="page-width px-4 sm:px-6 md:px-8 py-6 sm:py-9">
       <div className="flex items-center justify-between mb-1 flex-wrap gap-3">
         <h2 className="font-display font-semibold text-[22px] text-text-primary flex items-center gap-2.5">
           <ChefHat size={22} className="text-accent" />

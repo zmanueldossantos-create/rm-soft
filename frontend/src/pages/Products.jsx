@@ -395,7 +395,7 @@ export default function Products() {
   const formOptions = pharmacy.forms.filter((f) => f.is_active || f.id === form.pharmaceuticalFormId).map((f) => ({ value: f.id, label: f.name }));
 
   return (
-    <main className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-9">
+    <main className="page-width px-4 sm:px-6 md:px-8 py-6 sm:py-9">
       <h2 className="font-display font-semibold text-[22px] text-text-primary flex items-center gap-2.5 mb-1">
         <Package size={22} className="text-accent" />
         Produtos

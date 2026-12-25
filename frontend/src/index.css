@@ -96,3 +96,11 @@ tbody tr[data-reading] > td.sticky {
 .toast-item { animation: toast-in 180ms ease-out; }
 .toast-bar { animation-name: toast-bar; animation-timing-function: linear; animation-fill-mode: forwards; }
 .toast-item:hover .toast-bar { animation-play-state: paused; }
+
+/* Page width: the whole screen (minus the page padding) up to very wide monitors - one place to change it for every
+   page. The old 1600px cap left wide empty margins on 1920px screens. */
+@utility page-width {
+  width: 100%;
+  max-width: 2400px;
+  margin-inline: auto;
+}

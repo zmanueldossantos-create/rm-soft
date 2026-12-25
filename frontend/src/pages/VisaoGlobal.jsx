@@ -95,7 +95,7 @@ export default function VisaoGlobal() {
 
   if (loading && !overview) {
     return (
-      <main className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-9">
+      <main className="page-width px-4 sm:px-6 md:px-8 py-6 sm:py-9">
         <div className="flex items-center justify-center py-24 text-text-muted text-sm">
           <Loader2 size={18} className="animate-spin mr-2" />
           A carregar...
@@ -325,7 +325,7 @@ export default function VisaoGlobal() {
   }
 
   return (
-    <main className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-9">
+    <main className="page-width px-4 sm:px-6 md:px-8 py-6 sm:py-9">
       <div className="flex items-center justify-between mb-1 flex-wrap gap-3">
         <h2 className="font-display font-semibold text-[22px] text-text-primary flex items-center gap-2.5">
           <LayoutGrid size={22} className="text-accent" />

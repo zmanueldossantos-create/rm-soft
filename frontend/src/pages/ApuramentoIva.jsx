@@ -129,7 +129,7 @@ export default function ApuramentoIva() {
   const resultValue = !data ? 0 : data.no_return ? 0 : data.result >= 0 ? data.to_pay : data.credit;
 
   return (
-    <main className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-9">
+    <main className="page-width px-4 sm:px-6 md:px-8 py-6 sm:py-9">
       <div className="flex items-end justify-between gap-3 mb-6 flex-wrap">
         <div>
           <h2 className="font-display font-semibold text-[22px] text-text-primary flex items-center gap-2.5 mb-1">
