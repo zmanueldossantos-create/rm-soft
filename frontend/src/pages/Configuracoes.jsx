@@ -1,6 +1,6 @@
 import DateInput from '../components/DateInput';
 import { useState, useEffect } from 'react';
-import { Settings, Globe, DollarSign, MapPin, Building2, Landmark, CreditCard, Calendar, Percent, Plus, Pencil, Loader2, X, FileText, Ruler, ShieldMinus, LayoutGrid, ShieldCheck, Save, Check, ArrowLeftRight, PiggyBank, Bot, Zap, FileCheck2, KeyRound, Copy, Palette, Upload, Trash2 } from 'lucide-react';
+import { Settings, Globe, DollarSign, MapPin, Building2, Landmark, CreditCard, Calendar, Percent, Plus, Pencil, Loader2, X, FileText, Ruler, ShieldMinus, LayoutGrid, ShieldCheck, Save, Check, ArrowLeftRight, PiggyBank, Bot, Zap, FileCheck2, KeyRound, Copy, Palette, Upload, Trash2, Download } from 'lucide-react';
 import Modal from '../components/Modal';
 import Select from '../components/Select';
 import {
@@ -27,7 +27,7 @@ const modulesApi = {
 };
 
 import { extractErrorMessage } from '../utils/errors';
-import { getPlatformSettings, updatePlatformSettings, getSiteSettings, updateSiteSettings, getBrandSettings, updateBrandSettings, uploadBrandLogo, removeBrandLogo } from '../api/admin';
+import { getPlatformSettings, updatePlatformSettings, getSiteSettings, updateSiteSettings, getBrandSettings, updateBrandSettings, uploadBrandLogo, removeBrandLogo, downloadCatalogs, importCatalogs } from '../api/admin';
 import { useBrandStore } from '../store/brandStore';
 import { API_ORIGIN } from '../api/config';
 import { getAgtSettings, updateAgtSettings, generateAgtSoftwareKey, getAgtTestTaxpayers, importAgtTestTaxpayers, deleteAgtTestTaxpayer } from '../api/agt';
@@ -917,6 +917,64 @@ const RULE_INFO = [
 ];
 
 // section «sistema»: the platform's settings cards; «catalogos»: the base catalogs only.
+// Catálogos de uma instalação para outra: «Exportar» on this one (the RM SOFT platform), «Importar» on the client's
+// server - only what is missing is added, nothing is overwritten, and no setting or key travels in the file.
+function CatalogTransferBar({ onImported }) {
+  const [busy, setBusy] = useState('');
+
+  async function exportAll() {
+    setBusy('export');
+    try {
+      await downloadCatalogs();
+      toast.success('Catálogos exportados');
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Erro ao exportar'));
+    } finally {
+      setBusy('');
+    }
+  }
+
+  async function importFile(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setBusy('import');
+    try {
+      const result = await importCatalogs(file);
+      const added = result.catalogs.filter((c) => c.added).map((c) => c.catalog + ' ' + c.added).join(', ');
+      toast.success(result.added
+        ? result.added + (result.added === 1 ? ' entrada adicionada' : ' entradas adicionadas') + ' (' + added + ') - ' + result.existing + ' já existiam'
+        : 'Nada a adicionar: os ' + result.existing + ' itens do ficheiro já existem');
+      onImported();
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Erro ao importar'));
+    } finally {
+      setBusy('');
+    }
+  }
+
+  return (
+    <div className="bg-bg-elevated border border-border rounded-lg p-4 mb-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+      <p className="text-[13px] text-text-muted max-w-3xl">
+        Para uma nova instalação (servidor de um cliente): exporte aqui todos os catálogos e importe o ficheiro no outro servidor.
+        Só se acrescenta o que falta - nada é substituído, e o ficheiro não leva definições nem chaves.
+      </p>
+      <div className="flex gap-2 shrink-0">
+        <button type="button" onClick={exportAll} disabled={!!busy}
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md border border-border text-sm text-text-primary hover:border-accent disabled:opacity-50 cursor-pointer">
+          {busy === 'export' ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
+          Exportar catálogos
+        </button>
+        <label className={'inline-flex items-center gap-2 px-3.5 py-2 rounded-md border border-border text-sm text-text-primary hover:border-accent ' + (busy ? 'opacity-50 pointer-events-none' : 'cursor-pointer')}>
+          {busy === 'import' ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
+          Importar catálogos
+          <input type="file" accept=".json,application/json" onChange={importFile} className="hidden" />
+        </label>
+      </div>
+    </div>
+  );
+}
+
 export default function Configuracoes({ section = 'sistema' }) {
   const [counts, setCounts] = useState({});
   const [loading, setLoading] = useState(true);
@@ -1393,6 +1451,8 @@ export default function Configuracoes({ section = 'sistema' }) {
           <AiSettingsCard />
         </>
       )}
+
+      {section === 'catalogos' && <CatalogTransferBar onImported={loadCounts} />}
 
       {section !== 'catalogos' ? null : loading ? (
         <div className="flex items-center justify-center py-16 text-text-muted text-sm">

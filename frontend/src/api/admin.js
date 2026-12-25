@@ -192,3 +192,22 @@ export async function uploadBrandLogo(file) {
 export async function removeBrandLogo() {
   return (await apiClient.delete('/admin/brand/logo')).data;
 }
+
+// Catálogos da plataforma: «Exportar» downloads every reference catalog; «Importar» adds the ones this installation lacks.
+export async function downloadCatalogs() {
+  const res = await apiClient.get('/admin/catalogs/export', { responseType: 'blob' });
+  const match = /filename="([^"]+)"/.exec(res.headers['content-disposition'] || '');
+  const blobUrl = URL.createObjectURL(res.data);
+  const link = document.createElement('a');
+  link.href = blobUrl;
+  link.download = match ? match[1] : 'rmsoft_catalogos.json';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(blobUrl);
+}
+
+export async function importCatalogs(file) {
+  const res = await apiClient.post('/admin/catalogs/import', backupForm(file), MULTIPART);
+  return res.data;
+}

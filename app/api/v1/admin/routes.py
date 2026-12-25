@@ -44,6 +44,7 @@ from app.services.sector_service import (
 )
 from app.services.company_service import get_company_gestor
 from app.services.company_backup_service import BackupError, export_company, inspect_backup, restore_company
+from app.services.catalog_transfer_service import CatalogTransferError, export_catalogs, import_catalogs
 from app.services.company_base_service import inspect_base
 from app.services.company_backup_jobs import (BackupSettingsError, backup_file, backup_view, backups_overview,
                                               get_backup_settings, list_backups, make_backup, settings_view)
@@ -274,6 +275,32 @@ async def _backup_content(file: UploadFile) -> bytes:
     if len(content) > MAX_BACKUP_BYTES:
         raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="Ficheiro demasiado grande (máx. 200 MB)")
     return content
+
+
+@router.get("/catalogs/export")
+async def export_platform_catalogs(db: AsyncSession = Depends(get_db),
+                                   current_user: User = Depends(require_role("SUPER_ADMIN"))):
+    """«Exportar catálogos»: every reference catalog of this installation in one file - no settings, no keys."""
+    content, filename = await export_catalogs(db)
+    return Response(content=content, media_type="application/json",
+                    headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+
+
+@router.post("/catalogs/import")
+async def import_platform_catalogs(file: UploadFile = File(...), db: AsyncSession = Depends(get_db),
+                                   current_user: User = Depends(require_role("SUPER_ADMIN"))):
+    """«Importar catálogos»: adds what this installation lacks - what is already here stays as it is."""
+    from sqlalchemy.exc import IntegrityError
+    try:
+        return await import_catalogs(db, await _backup_content(file))
+    except CatalogTransferError as e:
+        await db.rollback()
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
+    except IntegrityError as e:
+        await db.rollback()
+        detail = str(getattr(e, "orig", e)).split("DETAIL:")[-1].strip()
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                            detail=f"Não foi possível importar: um dado do ficheiro choca com um desta plataforma ({detail})")
 
 
 @router.get("/companies/{company_id}/export")

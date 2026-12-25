@@ -298,10 +298,10 @@ def _index_condition(table: Table, row: dict, mapped: dict) -> list | None:
             value = row.get(column.name)
             if _fk_target(column) is not None and value is not None:
                 value = mapped.get(_fk_target(column), {}).get(value, value)
-            if value is None:
-                condition.append(column.is_(None))
-            else:
-                condition.append(wrap(column) == wrap(value) if wrap else column == value)
+            if value is None:  # NULLs never collide in a unique index: it says nothing about this row
+                condition = None
+                break
+            condition.append(wrap(column) == wrap(value) if wrap else column == value)
         if condition:
             return condition
     return None
