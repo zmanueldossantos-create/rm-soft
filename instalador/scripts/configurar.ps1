@@ -99,6 +99,7 @@ try {
       "DEPLOYMENT_MODE=local",
       "DEBUG=false",
       "LICENSE_REQUIRED=true",
+      "ENFORCE_CAPABILITIES=true",
       "AGT_QUEUE=base",
       "DATABASE_URL=postgresql+asyncpg://rmsoft:$(New-Secret)@127.0.0.1:$dbPort/rmsoft",
       "JWT_SECRET_KEY=$(New-Secret)",
@@ -111,6 +112,15 @@ try {
     Write-Host "Criado: $envFile"
   } else {
     Write-Host "Já existe: $envFile (mantido)"
+  }
+  # Settings added after the first versions: written into an existing .env only when missing (never changed)
+  $added = @{ "ENFORCE_CAPABILITIES" = "true" }  # each company sees only the menus of its modules
+  $current = Read-Env
+  foreach ($key in $added.Keys) {
+    if (-not $current.ContainsKey($key)) {
+      Add-Content -Path $envFile -Value "$key=$($added[$key])" -Encoding UTF8
+      Write-Host "Acrescentado ao .env: $key=$($added[$key])"
+    }
   }
   $cfg = Read-Env
   if ($cfg["DATABASE_URL"] -notmatch '://rmsoft:([^@]+)@127\.0\.0\.1:(\d+)/') { Fail "DATABASE_URL inesperado em $envFile" }
