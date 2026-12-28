@@ -39,9 +39,10 @@ try {
       Start-Sleep -Seconds 1
     }
     # In the copies' folder; on this PC when it is not reachable (external disk unplugged)
-    $folder = Join-Path $cfg["BACKUP_DIR"] "base"
-    New-Item -ItemType Directory -Force -Path $folder -ErrorAction SilentlyContinue | Out-Null
-    if (-not (Test-Path $folder)) {
+    # Join-Path refuses a drive that is not there (external disk unplugged: «Lecteur introuvable»), so plain .NET here
+    $folder = [IO.Path]::Combine($cfg["BACKUP_DIR"], "base")
+    try { New-Item -ItemType Directory -Force -Path $folder -ErrorAction Stop | Out-Null } catch { }
+    if (-not (Test-Path -LiteralPath $folder)) {
       $folder = Join-Path $D "copias_base"
       New-Item -ItemType Directory -Force -Path $folder | Out-Null
     }

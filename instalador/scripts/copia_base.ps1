@@ -20,9 +20,10 @@ try {
   $dbPassword = $Matches[1]
   $dbPort = $Matches[2]
 
-  $folder = Join-Path $cfg["BACKUP_DIR"] "base"
-  New-Item -ItemType Directory -Force -Path $folder -ErrorAction SilentlyContinue | Out-Null
-  if (-not (Test-Path $folder)) {
+  # Join-Path refuses a drive that is not there (external disk unplugged: «Lecteur introuvable»), so plain .NET here
+  $folder = [IO.Path]::Combine($cfg["BACKUP_DIR"], "base")
+  try { New-Item -ItemType Directory -Force -Path $folder -ErrorAction Stop | Out-Null } catch { }
+  if (-not (Test-Path -LiteralPath $folder)) {
     Log "AVISO: $folder inacessível - cópia feita neste PC"
     $folder = Join-Path $D "copias_base"
     New-Item -ItemType Directory -Force -Path $folder | Out-Null
